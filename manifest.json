@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "아버지 팔순 기념 전라도 가족여행",
+  "short_name": "팔순 가족여행",
+  "description": "2026.12.04~12.06 · 원주 출발 · 군산 · 여수 · 순천 · 구례 · 전주 가족여행 일정표",
+  "lang": "ko",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1215",
+  "theme_color": "#0f1215",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

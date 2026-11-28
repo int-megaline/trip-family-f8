@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>아버지 팔순 가족여행</title>
+<meta name="description" content="아버지 팔순 기념 전라도 가족여행 (2026.12.04~12.06 · 군산 · 여수 · 순천 · 구례 · 전주)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="팔순 가족여행">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="family.css?v=2">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#overview" data-jump="overview"><b>아버지 팔순 · 가족여행</b><span>군산 · 여수 · 순천 · 전주</span></a>
+    <nav class="nav-top" aria-label="섹션 이동">
+      <a href="#overview" data-jump="overview" data-nav="overview">개요</a>
+      <a href="#route" data-jump="route" data-nav="route">동선</a>
+      <a href="#schedule" data-jump="schedule" data-nav="schedule">일정</a>
+      <a href="#hotel" data-jump="hotel" data-nav="hotel">숙소</a>
+      <a href="#food" data-jump="food" data-nav="food">맛집</a>
+      <a href="#party" data-jump="party" data-nav="party">팔순</a>
+      <a href="#check" data-jump="check" data-nav="check">기타 <small>(준비 · 연락 · 출처)</small></a>
+    </nav>
+    <button class="theme-btn install-btn" id="installBtn" type="button" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>앱 설치</span>
+    </button>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="테마 전환">테마</button>
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="drawer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+  <div class="tabstrip-wrap">
+    <nav class="tabstrip" id="tabstrip" aria-label="탭 이동">
+      <a href="#overview" data-jump="overview" data-nav="overview">개요</a>
+      <a href="#route" data-jump="route" data-nav="route">동선</a>
+      <a href="#schedule" data-jump="schedule" data-nav="schedule">일정</a>
+      <a href="#hotel" data-jump="hotel" data-nav="hotel">숙소</a>
+      <a href="#food" data-jump="food" data-nav="food">맛집</a>
+      <a href="#party" data-jump="party" data-nav="party">팔순</a>
+      <a href="#check" data-jump="check" data-nav="check">기타</a>
+    </nav>
+  </div>
+</header>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="전체 메뉴" aria-hidden="true">
+  <div class="drawer-hd">
+    <div><b>아버지 팔순 가족여행</b><span>2026.12.04 ~ 12.06 · 2박 3일</span></div>
+    <button class="menu-btn" id="menuClose" type="button" aria-label="메뉴 닫기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <nav class="drawer-nav" aria-label="섹션 이동">
+    <a href="#overview" data-jump="overview" data-nav="overview"><i>01</i>개요<small>D-Day · 가족 · 3일 요약</small></a>
+    <a href="#route" data-jump="route" data-nav="route"><i>02</i>동선<small>개략도 · 주행거리 · 구간표</small></a>
+    <a href="#schedule" data-jump="schedule" data-nav="schedule"><i>03</i>일정<small>일자별 세부 일정</small></a>
+    <div class="drawer-sub">
+      <button type="button" data-goday="d1">Day 1 · 12/04</button>
+      <button type="button" data-goday="d2">Day 2 · 12/05</button>
+      <button type="button" data-goday="d3">Day 3 · 12/06</button>
+    </div>
+    <a href="#hotel" data-jump="hotel" data-nav="hotel"><i>04</i>숙소<small>여수 예술랜드 · 럭셔리 스위트</small></a>
+    <a href="#food" data-jump="food" data-nav="food"><i>05</i>맛집<small>식사 계획 · 입장료</small></a>
+    <a href="#party" data-jump="party" data-nav="party"><i>06</i>팔순<small>축하 일정 · 준비물</small></a>
+    <a href="#check" data-jump="check" data-nav="check"><i>07</i>기타<small>체크리스트 · 연락처 · 출처</small></a>
+  </nav>
+</aside>
+
+<button class="to-top" id="toTop" type="button" aria-label="맨 위로" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+</button>
+
+<main>
+  <!-- ① 개요 -->
+  <section class="page" data-page="overview" id="overview" aria-label="여행 개요">
+    <div class="hero-main">
+      <div>
+        <div class="kicker">Family Trip Itinerary · Rev. R02</div>
+        <h1 id="heroTitle"></h1>
+        <div class="sub" id="heroSub"></div>
+        <div class="route-code" aria-label="원주에서 군산, 여수, 전주를 거쳐 원주">원주<i></i>군산<i></i>여수<i></i>전주<i></i>원주</div>
+      </div>
+      <div class="dday">
+        <span class="status-pill" id="statusPill">출발 전</span>
+        <div class="big" id="ddayBig">D-</div>
+        <div class="lbl" id="ddayLbl"></div>
+      </div>
+      <div class="travelers" id="travelers"></div>
+    </div>
+    <div class="card ios-hint" id="iosHint" hidden>
+      <b>홈 화면에 앱으로 추가</b>
+      <span>Safari 하단 <em>공유</em> 버튼 → <em>홈 화면에 추가</em> 선택 시 앱처럼 설치되며, 한 번 열어 둔 내용은 산간 · 해안 등 통신 약한 곳에서도 열람 가능함.</span>
+      <button class="reset-btn" id="iosHintClose" type="button">닫기</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="day-cards" id="dayCards"></div>
+    <div class="card weather-card" id="weatherCard"></div>
+  </section>
+
+  <!-- ② 동선 -->
+  <section class="page" data-page="route" id="route" aria-labelledby="h-route">
+    <div class="sec-head"><div><span class="eyebrow">Route</span><h2 id="h-route">동선 · 주행 계획</h2></div><p>팰리세이드 1대 · 5인 · 주행거리 / 소요시간은 추정치</p></div>
+    <div class="route-grid">
+      <div class="card map-card"><div class="card-hd"><b>동선 개략도</b><div class="legend" id="mapLegend"></div></div><div class="map-wrap" id="routeMap"></div><div class="zoom-hd">Day 2 확대 · 구례 · 순천 · 여수</div><div class="map-wrap" id="routeZoom"></div><p class="cap">배경 지도 Natural Earth 1:10m · 직선 연결로 실제 도로 경로 아님 · 실선 Day 1 · 굵은선 Day 2 · 점선 Day 3</p></div>
+      <div class="charts-col">
+        <div class="card chart-card"><div class="card-hd"><b>일별 주행거리</b><span class="muted small">단위 km</span></div><div id="kmChart"></div></div>
+        <div class="card chart-card"><div class="card-hd"><b>일별 운전시간 · 누적 거리</b><span class="muted small">막대 = 시간(h) · 선 = 누적 km</span></div><div id="hrChart" class="fig-sm"></div></div>
+      </div>
+    </div>
+    <div class="sub-head"><h3>구간별 이동표</h3></div>
+    <div class="ctable-wrap"><table class="ctable" id="legTable"></table></div>
+    <ul class="notes" id="driveNotes"></ul>
+  </section>
+
+  <!-- ③ 일정 -->
+  <section class="page" data-page="schedule" id="schedule" aria-labelledby="h-schedule">
+    <div class="sec-head"><div><span class="eyebrow">Itinerary</span><h2 id="h-schedule">일자별 세부 일정</h2></div><p>진행 중 일정 자동 강조 · 막대 클릭 시 상세 이동</p></div>
+    <div class="day-tabs" id="dayTabs" role="tablist" aria-label="일자 선택"></div>
+    <div class="card gantt" id="gantt"></div>
+    <ol class="timeline" id="timeline" aria-live="polite"></ol>
+    <p class="tz-note">※ 이동 시간은 내비게이션 실측이 아닌 추정치임. 출발 전 네이버 지도 · 카카오맵으로 당일 교통 상황 재확인 필요.</p>
+  </section>
+
+  <!-- ④ 숙소 -->
+  <section class="page" data-page="hotel" id="hotel" aria-labelledby="h-hotel">
+    <div class="sec-head"><div><span class="eyebrow">Stay</span><h2 id="h-hotel">숙소</h2></div><p>여수 예술랜드 리조트 · 2박</p></div>
+    <div class="card hotel-pick" id="hotelPick"></div>
+    <div class="sub-head"><h3>리조트 부대시설</h3></div>
+    <div class="fac-chips" id="hotelFac"></div>
+  </section>
+
+  <!-- ⑤ 맛집 -->
+  <section class="page" data-page="food" id="food" aria-labelledby="h-food">
+    <div class="sec-head"><div><span class="eyebrow">Food</span><h2 id="h-food">식사 계획 · 입장료</h2></div><p>남도 제철 — 꼬막 · 게장 · 비빔밥</p></div>
+    <div class="food-grid" id="foodGrid"></div>
+    <div class="sub-head"><h3>입장료 예상 (5인)</h3></div>
+    <div class="card fee-card" id="feeCard"></div>
+  </section>
+
+  <!-- ⑥ 팔순 -->
+  <section class="page" data-page="party" id="party" aria-labelledby="h-party">
+    <div class="sec-head"><div><span class="eyebrow">Celebration</span><h2 id="h-party">아버지 팔순 축하</h2></div><p>12월 5일(토) 여수 · 가족 다섯이 함께</p></div>
+    <div class="card party-hero" id="partyHero"></div>
+    <ol class="party-list" id="partyList"></ol>
+    <div class="card memo-card">
+      <label for="familyNote"><b>가족 메모</b><span class="muted small"> · 아버지께 드릴 말씀, 준비 분담 등 (이 기기에만 저장)</span></label>
+      <textarea id="familyNote" rows="4" placeholder="예) 케이크 — 누나 / 현수막 — 형 / 편지 낭독 순서 — 나 → 형 → 누나"></textarea>
+      <div class="memo-ft"><span class="small muted" id="noteSt"></span><button class="reset-btn" id="noteCopy" type="button">메모 복사</button></div>
+    </div>
+  </section>
+
+  <!-- ⑦ 기타 -->
+  <section class="page" data-page="check" id="check" aria-labelledby="h-check">
+    <div class="sec-head"><div><span class="eyebrow">Checklist</span><h2 id="h-check">출발 전 준비 점검</h2></div><p>체크 상태는 이 기기에만 저장됨</p></div>
+    <div class="card check-head">
+      <span class="small">준비 진행률</span>
+      <div class="progress" aria-hidden="true"><i id="ckBar"></i></div>
+      <span class="cnt" id="ckCnt">0 / 0</span>
+      <button class="reset-btn" id="ckReset" type="button">초기화</button>
+    </div>
+    <ul class="checks" id="checks"></ul>
+
+    <div class="sec-head" style="margin-top:16px"><div><span class="eyebrow">Contacts</span><h2>주요 연락처</h2></div></div>
+    <div class="emg" id="emg"></div>
+
+    <details class="card src-fold footnotes" id="sources">
+      <summary><span class="eyebrow">Sources</span><b>출처</b><span class="muted small" id="srcCount"></span></summary>
+      <div id="footnotes"></div>
+    </details>
+  </section>
+
+  <nav class="pager" id="pager" aria-label="이전 · 다음 탭"></nav>
+  <div class="foot"><span id="rev"></span> · 가족 공유용</div>
+</main>
+<script src="korea-geo.js?v=2"></script>
+<script src="data.js?v=2"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>
