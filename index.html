@@ -15,8 +15,8 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=2">
-<link rel="stylesheet" href="family.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="family.css?v=3">
 </head>
 <body>
 <header class="top">
@@ -28,7 +28,6 @@
       <a href="#schedule" data-jump="schedule" data-nav="schedule">일정</a>
       <a href="#hotel" data-jump="hotel" data-nav="hotel">숙소</a>
       <a href="#food" data-jump="food" data-nav="food">맛집</a>
-      <a href="#party" data-jump="party" data-nav="party">팔순</a>
       <a href="#check" data-jump="check" data-nav="check">기타 <small>(준비 · 연락 · 출처)</small></a>
     </nav>
     <button class="theme-btn install-btn" id="installBtn" type="button" hidden>
@@ -46,7 +45,6 @@
       <a href="#schedule" data-jump="schedule" data-nav="schedule">일정</a>
       <a href="#hotel" data-jump="hotel" data-nav="hotel">숙소</a>
       <a href="#food" data-jump="food" data-nav="food">맛집</a>
-      <a href="#party" data-jump="party" data-nav="party">팔순</a>
       <a href="#check" data-jump="check" data-nav="check">기타</a>
     </nav>
   </div>
@@ -71,8 +69,7 @@
     </div>
     <a href="#hotel" data-jump="hotel" data-nav="hotel"><i>04</i>숙소<small>여수 예술랜드 · 럭셔리 스위트</small></a>
     <a href="#food" data-jump="food" data-nav="food"><i>05</i>맛집<small>식사 계획 · 입장료</small></a>
-    <a href="#party" data-jump="party" data-nav="party"><i>06</i>팔순<small>축하 일정 · 준비물</small></a>
-    <a href="#check" data-jump="check" data-nav="check"><i>07</i>기타<small>체크리스트 · 연락처 · 출처</small></a>
+    <a href="#check" data-jump="check" data-nav="check"><i>06</i>기타<small>체크리스트 · 연락처 · 출처</small></a>
   </nav>
 </aside>
 
@@ -85,7 +82,7 @@
   <section class="page" data-page="overview" id="overview" aria-label="여행 개요">
     <div class="hero-main">
       <div>
-        <div class="kicker">Family Trip Itinerary · Rev. R02</div>
+        <div class="kicker">Family Trip Itinerary · Rev. R03</div>
         <h1 id="heroTitle"></h1>
         <div class="sub" id="heroSub"></div>
         <div class="route-code" aria-label="원주에서 군산, 여수, 전주를 거쳐 원주">원주<i></i>군산<i></i>여수<i></i>전주<i></i>원주</div>
@@ -147,19 +144,8 @@
     <div class="card fee-card" id="feeCard"></div>
   </section>
 
-  <!-- ⑥ 팔순 -->
-  <section class="page" data-page="party" id="party" aria-labelledby="h-party">
-    <div class="sec-head"><div><span class="eyebrow">Celebration</span><h2 id="h-party">아버지 팔순 축하</h2></div><p>12월 5일(토) 여수 · 가족 다섯이 함께</p></div>
-    <div class="card party-hero" id="partyHero"></div>
-    <ol class="party-list" id="partyList"></ol>
-    <div class="card memo-card">
-      <label for="familyNote"><b>가족 메모</b><span class="muted small"> · 아버지께 드릴 말씀, 준비 분담 등 (이 기기에만 저장)</span></label>
-      <textarea id="familyNote" rows="4" placeholder="예) 케이크 — 누나 / 현수막 — 형 / 편지 낭독 순서 — 나 → 형 → 누나"></textarea>
-      <div class="memo-ft"><span class="small muted" id="noteSt"></span><button class="reset-btn" id="noteCopy" type="button">메모 복사</button></div>
-    </div>
-  </section>
 
-  <!-- ⑦ 기타 -->
+  <!-- ⑥ 기타 -->
   <section class="page" data-page="check" id="check" aria-labelledby="h-check">
     <div class="sec-head"><div><span class="eyebrow">Checklist</span><h2 id="h-check">출발 전 준비 점검</h2></div><p>체크 상태는 이 기기에만 저장됨</p></div>
     <div class="card check-head">
@@ -182,8 +168,8 @@
   <nav class="pager" id="pager" aria-label="이전 · 다음 탭"></nav>
   <div class="foot"><span id="rev"></span> · 가족 공유용</div>
 </main>
-<script src="korea-geo.js?v=2"></script>
-<script src="data.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="korea-geo.js?v=3"></script>
+<script src="data.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

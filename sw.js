@@ -3,7 +3,7 @@
    - 페이지 · JS · CSS · 데이터: 네트워크 우선(3초 제한) → 실패 시 캐시
    - 아이콘: 캐시 우선 + 백그라운드 갱신
    배포 시 파일을 바꾸면 VERSION 값을 올릴 것 */
-var VERSION = "fam80-trip-v2";
+var VERSION = "fam80-trip-v3";
 var SHELL = [
   "./", "./index.html", "./styles.css", "./family.css", "./data.js", "./korea-geo.js", "./app.js", "./manifest.json",
   "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png",
@@ -17,7 +17,7 @@ self.addEventListener("install", function (e) {
 self.addEventListener("activate", function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); }));
+      return Promise.all(keys.filter(function (k) { return k.indexOf(VERSION) !== 0; }).map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
 });
@@ -60,6 +60,15 @@ self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET") return;
   var url = new URL(req.url);
+  /* Wikimedia Commons 사진: 캐시 우선 저장 → 오프라인에서도 표시 */
+  if (/(^|\.)wikimedia\.org$/.test(url.hostname) && req.destination === "image") {
+    e.respondWith(caches.open(VERSION + "-img").then(function (c) {
+      return c.match(req).then(function (hit) {
+        return hit || fetch(req).then(function (res) { if (res && (res.ok || res.type === "opaque")) c.put(req, res.clone()); return res; });
+      });
+    }));
+    return;
+  }
   if (url.origin !== self.location.origin) return; /* 외부 링크(지도 등)는 관여하지 않음 */
   if (req.mode === "navigate" || /\.(js|css|json|html)$/.test(url.pathname) || /\/$/.test(url.pathname)) { e.respondWith(networkFirst(req)); return; }
   e.respondWith(cacheFirst(req));

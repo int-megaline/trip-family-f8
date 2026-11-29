@@ -23,6 +23,15 @@
     car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14M6 17l1.5-6h9L18 17M7 17v2M17 17v2"/><circle cx="8" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/></svg>',
     ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>'
   };
+  var imgsrc = function (f, w) { return "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(f) + "?width=" + (w || 800); };
+  var nimg = function (q) { return "https://search.naver.com/search.naver?where=image&query=" + encodeURIComponent(q); };
+  function photo(key, q, cls) {
+    var p = key && T.photos[key];
+    if (p) return '<figure class="ph ' + (cls || "") + '"><img loading="lazy" decoding="async" alt="' + esc(p.cap) + '" src="' + imgsrc(p.f) + '" onerror="this.closest(\'figure\').classList.add(\'ph-err\')">' +
+      '<figcaption><span>' + esc(p.cap) + '</span><a href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p.f) + '" target="_blank" rel="noopener">© ' + esc(p.by) + " · " + esc(p.lic) + "</a></figcaption></figure>";
+    if (q) return '<a class="ph ph-none ' + (cls || "") + '" target="_blank" rel="noopener" href="' + nimg(q) + '">' + ICON.ext + "<span>대표 사진 보기 (네이버 이미지)</span></a>";
+    return "";
+  }
   var DAYCLS = { d1: "dc1", d2: "dc2", d3: "dc3" };
 
   /* ---------- Theme ---------- */
@@ -229,7 +238,7 @@
   }
 
   /* ---------- Schedule ---------- */
-  var CAT = { move: "이동", tour: "관광", meal: "식사", party: "팔순", rest: "숙소 · 휴식" };
+  var CAT = { move: "이동", tour: "관광", meal: "식사", rest: "숙소 · 휴식" };
   var curDay = store.get(P + "day") || "d1";
   function placeLinks(it) {
     if (!it.q) return "";
@@ -314,7 +323,7 @@
     $("#timeline").innerHTML = day.items.map(function (it, i) {
       return '<li class="card ev c-' + it.cat + '" id="ev-' + day.id + "-" + i + '" data-s="' + it.s + '" data-e="' + it.e + '">' +
         '<div class="ev-time"><div class="t">' + splitTime(it.t) + '</div><span class="ev-tag">' + esc(it.tag) + '</span><span class="now-badge" hidden>● NOW</span></div>' +
-        '<div class="ev-body"><h3>' + esc(it.title) + fn(it.info ? 0 : it.fnInfo) + "</h3>" +
+        '<div class="ev-body">' + photo(it.ph, it.phq, "ev-ph") + '<h3>' + esc(it.title) + fn(it.info ? 0 : it.fnInfo) + "</h3>" +
           '<div class="ev-meta"><span>' + ICON.pin + esc(it.place) + "</span>" +
           (it.by && it.by !== "-" ? "<span>" + ICON.car + esc(it.by) + "</span>" : "") + "</div>" +
           (it.info ? '<div class="ev-info"><div class="ev-info-hd">장소 정보' + fn(it.fnInfo) + "</div><dl>" + it.info.map(function (r) { return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("") + "</dl></div>" : "") +
@@ -360,7 +369,7 @@
   /* ---------- Food ---------- */
   function renderFood() {
     $("#foodGrid").innerHTML = T.foods.map(function (f) {
-      return '<article class="card food' + (f.star ? " star" : "") + '"><div class="fd-d">' + esc(f.d) + "</div>" +
+      return '<article class="card food' + (f.star ? " star" : "") + '">' + photo(f.ph, f.phq, "fd-ph") + '<div class="fd-d">' + esc(f.d) + "</div>" +
         "<h4>" + esc(f.name) + fn(f.fn) + "<small>" + esc(f.area) + "</small></h4>" +
         '<dl class="kv"><div><dt>메뉴</dt><dd>' + esc(f.menu) + "</dd></div><div><dt>영업</dt><dd>" + esc(f.hours) + "</dd></div><div><dt>메모</dt><dd>" + esc(f.note) + "</dd></div>" +
         (f.tel ? '<div><dt>전화</dt><dd class="mono">' + esc(f.tel) + "</dd></div>" : "") + "</dl>" +
@@ -378,25 +387,6 @@
       '<div class="fee-row hd"><span>장소</span><span>성인 1인</span><span>자녀 3인</span></div>' + rows +
       '<div class="fee-row tot"><span>합계 (선택 · 현장 확인 항목 제외)</span><span></span><b class="num">' + won(sum) + "</b></div>" +
       '<p class="small muted">부모님은 만 65세 이상 무료 기준 (신분증 지참) · 주차비 별도. 순천만습지는 국가정원 통합권 요금 현장 확인' + fn(23) + ".</p>";
-  }
-
-  /* ---------- Party ---------- */
-  function renderParty() {
-    $("#partyHero").innerHTML =
-      '<div class="ph-n">80</div><div><b>아버지의 여든 번째 생신을 가족 다섯이 남도에서</b>' +
-      '<p class="small muted">하이라이트는 Day 2 — 아침 바다 앞 가족사진, 저녁 여수 한정식 룸 만찬. 준비물은 기타 탭 체크리스트의 [팔순] 항목과 연동됨.</p>' +
-      '<div class="links"><button class="chip-link" type="button" data-goday="d2">Day 2 일정 보기</button><a class="chip-link" href="#check" data-jump="check">준비 체크리스트</a></div></div>';
-    $("#partyList").innerHTML = T.party.map(function (p) {
-      return '<li class="card"><span class="pt-t">' + esc(p.t) + "</span><div><b>" + esc(p.k) + "</b><p>" + esc(p.v) + "</p></div></li>";
-    }).join("");
-    var ta = $("#familyNote"), st = $("#noteSt");
-    ta.value = store.get(P + "note") || "";
-    var tm;
-    ta.addEventListener("input", function () {
-      clearTimeout(tm); st.textContent = "입력 중…";
-      tm = setTimeout(function () { store.set(P + "note", ta.value); st.textContent = "이 기기에 저장됨"; }, 500);
-    });
-    $("#noteCopy").addEventListener("click", function () { if (ta.value.trim()) copy(ta.value.trim()); else toast("메모 없음"); });
   }
 
   /* ---------- Checklist ---------- */
@@ -447,8 +437,8 @@
   }
 
   /* ---------- Tab pages ---------- */
-  var PAGES = ["overview", "route", "schedule", "hotel", "food", "party", "check"];
-  var PLABEL = { overview: "개요", route: "동선", schedule: "일정", hotel: "숙소", food: "맛집", party: "팔순", check: "기타" };
+  var PAGES = ["overview", "route", "schedule", "hotel", "food", "check"];
+  var PLABEL = { overview: "개요", route: "동선", schedule: "일정", hotel: "숙소", food: "맛집", check: "기타" };
   var curPage = null, pageScroll = {};
   function showPage(id, dir, keepScroll) {
     if (PAGES.indexOf(id) < 0) id = PAGES[0];
@@ -567,7 +557,7 @@
     renderMap(); renderCharts(); renderLegs();
     var auto = autoDay(); if (auto) curDay = auto;
     renderDayTabs(); renderDay();
-    renderHotel(); renderFood(); renderParty(); renderChecks(); renderContacts();
+    renderHotel(); renderFood(); renderChecks(); renderContacts();
     applyTheme(theme); setupMenu(); setupPWA();
 
     $("#themeBtn").addEventListener("click", function () { theme = curDark() ? "light" : "dark"; store.set(P + "theme", theme); applyTheme(theme); });
