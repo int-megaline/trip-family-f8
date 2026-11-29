@@ -67,7 +67,7 @@
     $("#heroTitle").textContent = T.title;
     $("#heroSub").textContent = T.period.label + " · " + T.period.nights + " · " + T.purpose;
     $("#travelers").innerHTML = T.travelers.map(function (p) {
-      return '<span class="traveler' + (p.star ? " star" : "") + '">' + esc(p.name) + "<small>" + esc(p.role) + "</small></span>";
+      return '<span class="traveler' + (p.star ? " star" : "") + '">' + esc(p.name) + (p.role ? "<small>" + esc(p.role) + "</small>" : "") + "</span>";
     }).join("");
     var kp = [
       { k: "여행 기간", v: T.period.nights, s: "12/04(금) 11:00 ~ 12/06(일) 14:00" },
@@ -225,11 +225,11 @@
           '<td class="org-cell"><i></i>' + d.label + "<small>" + esc(d.date) + "</small></td>" +
           td("출발", esc(l.from)) + td("도착", esc(l.to)) +
           td("거리", "약 " + l.km + "km" + fn(l.fn), "num") +
-          td("예상 소요", hm(l.min) + (long ? ' <em class="tbd">교대 권장</em>' : ""), "num") +
+          td("예상 소요", hm(l.min) + (long ? ' <em class="tbd">휴식 권장</em>' : ""), "num") +
           td("길찾기", '<a class="chip-link" target="_blank" rel="noopener" href="' + kroute(l.from.replace(/\(.*\)/, ""), l.to.replace(/\(.*\)/, "")) + '">' + ICON.ext + "카카오맵</a>") + "</tr>";
       }).join("") + "</tbody>";
     $("#driveNotes").innerHTML = [
-      "2시간 이상 구간(Day 1 2구간 · Day 3 2구간)은 휴게소에서 운전 교대 — 누나 · 형 · 나 3인 순환",
+      "2시간 이상 구간(Day 1 2구간 · Day 3 2구간)은 휴게소에서 운전자 휴식 필수 — 운전 담당 1인(나) 기준",
       "최장 연속 이동: 원주 → 군산 / 군산 → 여수 / 전주 → 원주 각 약 2시간 50분 → 부모님 휴식 겸 휴게소 1회 필수",
       "Day 2는 숙소 기준 최대 약 1시간 15분(구례 화엄사) 이내로 구성 — 요청 조건(2시간 이내) 충족",
       "Day 3 일요일 상행 정체 시 원주 도착 14:30 전후 가능 → 14:00 엄수 필요 시 경기전 생략 후 비빔밥 점심만(Plan B)",
