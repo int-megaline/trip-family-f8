@@ -27,6 +27,8 @@
   var nimg = function (q) { return "https://search.naver.com/search.naver?where=image&query=" + encodeURIComponent(q); };
   function photo(key, q, cls) {
     var p = key && T.photos[key];
+    if (p && p.src) return '<figure class="ph ' + (cls || "") + '"><img loading="lazy" decoding="async" alt="' + esc(p.cap) + '" src="' + esc(p.src) + '">' +
+      '<figcaption><span>' + esc(p.cap) + '</span><em>' + esc(p.by) + " · " + esc(p.lic) + "</em></figcaption></figure>";
     if (p) return '<figure class="ph ' + (cls || "") + '"><img loading="lazy" decoding="async" alt="' + esc(p.cap) + '" src="' + imgsrc(p.f) + '" onerror="this.closest(\'figure\').classList.add(\'ph-err\')">' +
       '<figcaption><span>' + esc(p.cap) + '</span><a href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p.f) + '" target="_blank" rel="noopener">© ' + esc(p.by) + " · " + esc(p.lic) + "</a></figcaption></figure>";
     if (q) return '<a class="ph ph-none ' + (cls || "") + '" target="_blank" rel="noopener" href="' + nimg(q) + '">' + ICON.ext + "<span>대표 사진 보기 (네이버 이미지)</span></a>";
@@ -356,7 +358,7 @@
   function renderHotel() {
     var h = T.hotel;
     $("#hotelPick").innerHTML =
-      '<div class="main"><div class="label">Booked · ' + esc(h.status) + '</div><h3>' + esc(h.name) + fn(1) + '</h3><div class="en">' + esc(h.room) + " · " + esc(h.nights) + "</div>" +
+      '<div class="main">' + photo(h.ph, null, "hotel-ph") + '<div class="label">Booked · ' + esc(h.status) + '</div><h3>' + esc(h.name) + fn(1) + '</h3><div class="en">' + esc(h.room) + " · " + esc(h.nights) + "</div>" +
       '<div class="deal"><div><span>요금</span><b>' + esc(h.price) + "</b></div><div><span>입 · 퇴실</span><b>" + esc(h.inout) + "</b></div></div>" +
       '<dl class="kv hk"><div><dt>주소</dt><dd>' + esc(h.addr) + '</dd></div><div><dt>대표 전화</dt><dd class="mono">' + esc(h.tel) + fn(1) + "</dd></div></dl>" +
       '<div class="links"><a class="chip-link" target="_blank" rel="noopener" href="' + naver(h.q) + '">' + ICON.ext + "네이버 지도</a>" +
@@ -395,13 +397,93 @@
   function renderChecks() {
     $("#checks").innerHTML = T.checklist.map(function (c) {
       return '<li class="card chk-card"><label class="chk' + (checks[c.id] ? " done" : "") + '" for="' + c.id + '"><input type="checkbox" id="' + c.id + '"' + (checks[c.id] ? " checked" : "") + ">" +
-        '<div><div class="top-row"><span class="cat">[' + esc(c.cat) + "]</span><b>" + esc(c.name) + "</b></div><p>" + esc(c.detail) + "</p></div></label></li>";
+        '<div><div class="top-row"><span class="cat">[' + esc(c.cat) + "]</span><b>" + esc(c.name) + "</b></div><p>" + esc(c.detail) + "</p></div></label>" +
+        '<div class="ck-memo" data-memo="' + c.id + '"><label class="sr" for="m-' + c.id + '">' + esc(c.name) + ' 메모</label>' +
+        '<textarea id="m-' + c.id + '" rows="2" placeholder="메모 입력 (가족 모두에게 공유)"></textarea>' +
+        '<div class="ck-memo-ft"><span class="ck-st" aria-live="polite"></span></div></div></li>';
     }).join("");
     updateProgress();
   }
   function updateProgress() {
     var n = T.checklist.length, d = T.checklist.filter(function (c) { return checks[c.id]; }).length;
     $("#ckCnt").textContent = d + " / " + n; $("#ckBar").style.width = (d / n * 100) + "%";
+  }
+
+  /* ---------- 공유 메모 (서버 저장 · 실시간 동기화) ----------
+     sync-config.js 의 window.FAM_SYNC 에 Firebase 설정이 있으면 Firestore 에 저장,
+     없으면 이 기기에만 임시 저장 (서버 연결 후 자동 업로드) */
+  var Memo = (function () {
+    var LK = P + "memos", cache = {}, db = null, col = null, mode = "local", listeners = [];
+    try { cache = JSON.parse(store.get(LK) || "{}") || {}; } catch (e) { cache = {}; }
+    var saveLocal = function () { store.set(LK, JSON.stringify(cache)); };
+    var emit = function (id) { listeners.forEach(function (f) { f(id, cache[id]); }); };
+    var load = function (src) { return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); };
+    function connect() {
+      var S = window.FAM_SYNC;
+      if (!S || !S.firebase || !S.firebase.apiKey) { setMode("local"); return; }
+      var V = "https://www.gstatic.com/firebasejs/10.12.5/";
+      setMode("connecting");
+      load(V + "firebase-app-compat.js").then(function () { return load(V + "firebase-firestore-compat.js"); }).then(function () {
+        return S.anonymousAuth ? load(V + "firebase-auth-compat.js") : null;
+      }).then(function () {
+        var app = firebase.initializeApp(S.firebase, "fam80");
+        db = app.firestore();
+        try { db.enablePersistence({ synchronizeTabs: true }).catch(function () {}); } catch (e) {}
+        var ready = S.anonymousAuth ? app.auth().signInAnonymously() : Promise.resolve();
+        return ready.then(function () {
+          col = db.collection(S.collection || "fam80_trip_memos");
+          col.onSnapshot(function (snap) {
+            snap.docChanges().forEach(function (ch) {
+              var v = ch.doc.data() || {};
+              var loc = cache[ch.doc.id];
+              if (loc && loc.pending && (loc.at || 0) > (v.at || 0)) return;
+              cache[ch.doc.id] = { text: v.text || "", at: v.at || 0 }; emit(ch.doc.id);
+            });
+            saveLocal(); setMode("server");
+          }, function () { setMode("error"); });
+          Object.keys(cache).forEach(function (id) { if (cache[id].pending) push(id); });
+        });
+      }).catch(function () { setMode("error"); });
+    }
+    function push(id) {
+      var v = cache[id]; if (!col || !v) return;
+      col.doc(id).set({ text: v.text, at: v.at }).then(function () { if (cache[id] === v) { delete v.pending; saveLocal(); emit(id); } }, function () { setMode("error"); });
+    }
+    function setMode(m) { mode = m; var b = $("#syncState"); if (!b) return;
+      var T0 = { local: ["로컬", "서버 미연결 · 이 기기에만 저장 중"], connecting: ["연결 중", "서버 연결 중…"], server: ["동기화", "서버 저장 · 모든 기기에서 확인 가능"], error: ["오류", "서버 연결 실패 · 이 기기에 임시 저장 (재접속 시 업로드)"] }[m];
+      b.className = "sync-state s-" + m; b.innerHTML = "<b>" + T0[0] + "</b><span>" + T0[1] + "</span>"; }
+    return {
+      init: connect,
+      get: function (id) { return cache[id]; },
+      set: function (id, text) { cache[id] = { text: text, at: Date.now(), pending: true }; saveLocal(); if (col) push(id); emit(id); },
+      on: function (f) { listeners.push(f); },
+      mode: function () { return mode; }
+    };
+  })();
+  function fmtAt(t) { if (!t) return ""; var d = new Date(t); return (d.getMonth() + 1) + "/" + d.getDate() + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
+  function paintMemo(id) {
+    var box = document.querySelector('[data-memo="' + id + '"]'); if (!box) return;
+    var ta = box.querySelector("textarea"), st = box.querySelector(".ck-st"), v = Memo.get(id);
+    if (document.activeElement !== ta) ta.value = v ? v.text : "";
+    box.classList.toggle("has", !!(v && v.text));
+    st.textContent = !v ? "" : v.pending ? (Memo.mode() === "server" ? "저장 중…" : "이 기기에 저장됨 · " + fmtAt(v.at)) : "서버 저장됨 · " + fmtAt(v.at);
+  }
+  function setupMemos() {
+    T.checklist.forEach(function (c) { paintMemo(c.id); });
+    Memo.on(function (id) { paintMemo(id); });
+    var timers = {};
+    $("#checks").addEventListener("input", function (e) {
+      var box = e.target.closest("[data-memo]"); if (!box || e.target.tagName !== "TEXTAREA") return;
+      var id = box.getAttribute("data-memo"), val = e.target.value;
+      box.querySelector(".ck-st").textContent = "입력 중…";
+      clearTimeout(timers[id]); timers[id] = setTimeout(function () { Memo.set(id, val); }, 700);
+    });
+    $("#checks").addEventListener("focusout", function (e) {
+      var box = e.target.closest && e.target.closest("[data-memo]"); if (!box) return;
+      var id = box.getAttribute("data-memo"); clearTimeout(timers[id]);
+      var v = Memo.get(id); if (!v || v.text !== e.target.value) Memo.set(id, e.target.value);
+    });
+    Memo.init();
   }
 
   /* ---------- Contacts & footnotes ---------- */
@@ -557,7 +639,7 @@
     renderMap(); renderCharts(); renderLegs();
     var auto = autoDay(); if (auto) curDay = auto;
     renderDayTabs(); renderDay();
-    renderHotel(); renderFood(); renderChecks(); renderContacts();
+    renderHotel(); renderFood(); renderChecks(); renderContacts(); setupMemos();
     applyTheme(theme); setupMenu(); setupPWA();
 
     $("#themeBtn").addEventListener("click", function () { theme = curDark() ? "light" : "dark"; store.set(P + "theme", theme); applyTheme(theme); });
@@ -567,7 +649,7 @@
       checks[e.target.id] = e.target.checked; store.set(CK, JSON.stringify(checks));
       e.target.closest(".chk").classList.toggle("done", e.target.checked); updateProgress();
     });
-    $("#ckReset").addEventListener("click", function () { checks = {}; store.del(CK); renderChecks(); toast("체크 상태 초기화됨"); });
+    $("#ckReset").addEventListener("click", function () { checks = {}; store.del(CK); renderChecks(); T.checklist.forEach(function (c) { paintMemo(c.id); }); toast("체크 상태 초기화됨"); });
     document.addEventListener("click", function (e) {
       var c = e.target.closest("[data-copy]"); if (c) { e.preventDefault(); copy(c.getAttribute("data-copy")); return; }
       var g = e.target.closest("[data-goday]"); if (g) { e.preventDefault(); goDay(g.getAttribute("data-goday")); return; }
