@@ -73,7 +73,7 @@
       { k: "여행 기간", v: T.period.nights, s: "12/04(금) 11:00 ~ 12/06(일) 14:00" },
       { k: "총 주행거리 (추정)", v: "약 " + totKm.toLocaleString() + "km", s: "운전 약 " + hm(totMin) + " · 팰리세이드" },
       { k: "관광 일정", v: tourCnt + "곳", s: "군산 · 구례 · 순천 · 여수 · 전주" },
-      { k: "숙소", v: "블루망고", s: "여수 돌산 · 2박 · 풀빌라 앤 리조트" }
+      { k: "숙소", v: "블루망고", s: "루프탑 · 2박 · 총 43만원" }
     ];
     $("#kpis").innerHTML = kp.map(function (k) {
       return '<div class="card kpi"><div class="k">' + esc(k.k) + '</div><div class="v">' + esc(k.v) + '</div><div class="s">' + esc(k.s) + "</div></div>";
