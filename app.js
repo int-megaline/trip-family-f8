@@ -73,7 +73,7 @@
       { k: "여행 기간", v: T.period.nights, s: "12/04(금) 11:00 ~ 12/06(일) 14:00" },
       { k: "총 주행거리 (추정)", v: "약 " + totKm.toLocaleString() + "km", s: "운전 약 " + hm(totMin) + " · 팰리세이드" },
       { k: "관광 일정", v: tourCnt + "곳", s: "군산 · 구례 · 순천 · 여수 · 전주" },
-      { k: "숙소", v: "예술랜드", s: "럭셔리 스위트 · 2박 · " + T.hotel.price }
+      { k: "숙소", v: "블루망고", s: "여수 돌산 · 2박 · 풀빌라 앤 리조트" }
     ];
     $("#kpis").innerHTML = kp.map(function (k) {
       return '<div class="card kpi"><div class="k">' + esc(k.k) + '</div><div class="v">' + esc(k.v) + '</div><div class="s">' + esc(k.s) + "</div></div>";
@@ -358,12 +358,12 @@
     $("#hotelPick").innerHTML =
       '<div class="main"><div class="label">Booked · ' + esc(h.status) + '</div><h3>' + esc(h.name) + fn(1) + '</h3><div class="en">' + esc(h.room) + " · " + esc(h.nights) + "</div>" +
       '<div class="deal"><div><span>요금</span><b>' + esc(h.price) + "</b></div><div><span>입 · 퇴실</span><b>" + esc(h.inout) + "</b></div></div>" +
-      '<dl class="kv hk"><div><dt>주소</dt><dd>' + esc(h.addr) + '</dd></div><div><dt>대표 전화</dt><dd class="mono">' + esc(h.tel) + fn(2) + "</dd></div></dl>" +
+      '<dl class="kv hk"><div><dt>주소</dt><dd>' + esc(h.addr) + '</dd></div><div><dt>대표 전화</dt><dd class="mono">' + esc(h.tel) + fn(1) + "</dd></div></dl>" +
       '<div class="links"><a class="chip-link" target="_blank" rel="noopener" href="' + naver(h.q) + '">' + ICON.ext + "네이버 지도</a>" +
       '<a class="chip-link" target="_blank" rel="noopener" href="' + kakao(h.q) + '">' + ICON.ext + "카카오맵</a>" +
       '<button class="chip-link" type="button" data-copy="' + esc(h.addr) + '">주소 복사</button></div></div>' +
       '<ul class="reasons">' + h.rules.map(function (r) { return '<li class="' + (r.warn ? "warn" : "") + '"><b>' + esc(r.k) + "</b><span>" + esc(r.v) + "</span></li>"; }).join("") + "</ul>";
-    $("#hotelFac").innerHTML = h.facilities.map(function (f) { return '<span class="fact">' + esc(f) + "</span>"; }).join("") + fn(1);
+    $("#hotelFac").innerHTML = h.facilities.map(function (f) { return '<span class="fact">' + esc(f) + "</span>"; }).join("") + fn(25);
   }
 
   /* ---------- Food ---------- */
