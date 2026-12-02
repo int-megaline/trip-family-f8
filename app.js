@@ -404,6 +404,28 @@
     }).join("");
     updateProgress();
   }
+  /* 체크 상태 서버 동기화 — 메모와 같은 컬렉션에 문서 ID c101~c1xx 로 저장 (text "1" = 완료)
+     기존 Firestore 규칙(ID c+숫자 · text/at 필드)을 그대로 사용 */
+  var ckKey = function (id) { return "c" + (100 + parseInt(id.slice(1), 10)); };
+  var ckFromKey = function (k) { var n = parseInt(k.slice(1), 10); return n > 100 ? "c" + (n - 100) : null; };
+  function paintCheck(id) {
+    var inp = document.getElementById(id); if (!inp) return;
+    inp.checked = !!checks[id]; inp.closest(".chk").classList.toggle("done", !!checks[id]);
+  }
+  function setupCheckSync() {
+    T.checklist.forEach(function (c) { var v = Memo.get(ckKey(c.id)); if (v) checks[c.id] = v.text === "1"; paintCheck(c.id); });
+    updateProgress();
+    Memo.on(function (k, v) {
+      var id = ckFromKey(k); if (!id || !document.getElementById(id)) return;
+      checks[id] = !!(v && v.text === "1"); store.set(CK, JSON.stringify(checks)); paintCheck(id); updateProgress();
+    });
+    /* 최초 연결 시: 이 기기에만 체크돼 있고 서버에 기록이 없는 항목은 서버로 올림 (1회) */
+    Memo.onReady(function () {
+      if (store.get(P + "ckmig")) return;
+      T.checklist.forEach(function (c) { if (checks[c.id] && !Memo.has(ckKey(c.id))) Memo.set(ckKey(c.id), "1"); });
+      store.set(P + "ckmig", "1");
+    });
+  }
   function updateProgress() {
     var n = T.checklist.length, d = T.checklist.filter(function (c) { return checks[c.id]; }).length;
     $("#ckCnt").textContent = d + " / " + n; $("#ckBar").style.width = (d / n * 100) + "%";
@@ -413,7 +435,7 @@
      sync-config.js 의 window.FAM_SYNC 에 Firebase 설정이 있으면 Firestore 에 저장,
      없으면 이 기기에만 임시 저장 (서버 연결 후 자동 업로드) */
   var Memo = (function () {
-    var LK = P + "memos", cache = {}, db = null, col = null, mode = "local", listeners = [];
+    var LK = P + "memos", cache = {}, db = null, col = null, mode = "local", listeners = [], readyFns = [], firstSnap = false;
     try { cache = JSON.parse(store.get(LK) || "{}") || {}; } catch (e) { cache = {}; }
     var saveLocal = function () { store.set(LK, JSON.stringify(cache)); };
     var emit = function (id) { listeners.forEach(function (f) { f(id, cache[id]); }); };
@@ -440,6 +462,7 @@
               cache[ch.doc.id] = { text: v.text || "", at: v.at || 0 }; emit(ch.doc.id);
             });
             saveLocal(); setMode("server");
+            if (!firstSnap) { firstSnap = true; readyFns.forEach(function (f) { f(); }); }
           }, function () { setMode("error"); });
           Object.keys(cache).forEach(function (id) { if (cache[id].pending) push(id); });
         });
@@ -457,6 +480,8 @@
       get: function (id) { return cache[id]; },
       set: function (id, text) { cache[id] = { text: text, at: Date.now(), pending: true }; saveLocal(); if (col) push(id); emit(id); },
       on: function (f) { listeners.push(f); },
+      onReady: function (f) { readyFns.push(f); },
+      has: function (id) { return Object.prototype.hasOwnProperty.call(cache, id); },
       mode: function () { return mode; }
     };
   })();
@@ -483,6 +508,7 @@
       var id = box.getAttribute("data-memo"); clearTimeout(timers[id]);
       var v = Memo.get(id); if (!v || v.text !== e.target.value) Memo.set(id, e.target.value);
     });
+    setupCheckSync();
     Memo.init();
   }
 
@@ -648,8 +674,9 @@
       if (e.target.type !== "checkbox") return;
       checks[e.target.id] = e.target.checked; store.set(CK, JSON.stringify(checks));
       e.target.closest(".chk").classList.toggle("done", e.target.checked); updateProgress();
+      Memo.set(ckKey(e.target.id), e.target.checked ? "1" : "");
     });
-    $("#ckReset").addEventListener("click", function () { checks = {}; store.del(CK); renderChecks(); T.checklist.forEach(function (c) { paintMemo(c.id); }); toast("체크 상태 초기화됨"); });
+    $("#ckReset").addEventListener("click", function () { T.checklist.forEach(function (c) { if (checks[c.id]) Memo.set(ckKey(c.id), ""); }); checks = {}; store.del(CK); renderChecks(); T.checklist.forEach(function (c) { paintMemo(c.id); }); toast("체크 전체 해제됨 (가족 공유)"); });
     document.addEventListener("click", function (e) {
       var c = e.target.closest("[data-copy]"); if (c) { e.preventDefault(); copy(c.getAttribute("data-copy")); return; }
       var g = e.target.closest("[data-goday]"); if (g) { e.preventDefault(); goDay(g.getAttribute("data-goday")); return; }
