@@ -751,7 +751,7 @@
       setTimeout(function () { goEvent(r.getAttribute("data-goev")); }, 60);
     });
     /* 가로 화면: 테마 · 앱설치 버튼을 사이드바로 이동 */
-    var wideMQ = matchMedia("(min-width: 1024px) and (orientation: landscape), (min-width: 1280px)");
+    var wideMQ = matchMedia("(orientation: landscape) and (min-width: 640px), (min-width: 1280px)");
     var moveTools = function () {
       var to = wideMQ.matches ? $("#sideTools") : $(".top-in"), before = wideMQ.matches ? null : $("#menuBtn");
       ["#installBtn", "#themeBtn"].forEach(function (s) { var el = $(s); if (el) to.insertBefore(el, before); });
@@ -759,6 +759,11 @@
     };
     moveTools();
     (wideMQ.addEventListener ? wideMQ.addEventListener.bind(wideMQ, "change") : wideMQ.addListener.bind(wideMQ))(moveTools);
+    /* 일부 기기(iOS 홈 화면 앱 등)는 회전 시 media change 이벤트가 늦거나 누락 → 회전 · 크기 변경 때 재확인 */
+    var rot = function () { setTimeout(function () { moveTools(); if (renderMap.draw) renderMap.draw(); }, 250); };
+    window.addEventListener("orientationchange", rot);
+    window.addEventListener("resize", rot);
+    if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", rot);
     setInterval(function () { tickHero(); markNow(); renderNow(); }, 30000);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
