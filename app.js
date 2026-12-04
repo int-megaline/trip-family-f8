@@ -688,7 +688,7 @@
       var land = innerWidth > innerHeight;
       el.textContent = "화면 " + innerWidth + "×" + innerHeight + " · " + (land ? "가로" : "세로") + " (" + ori.replace("-primary", "").replace("-secondary", "") + ") · " + how + " · 가로 레이아웃 " + (document.documentElement.classList.contains("wide") ? "켜짐" : "꺼짐");
     };
-    diag(); window.addEventListener("resize", function () { setTimeout(diag, 300); }); window.addEventListener("orientationchange", function () { setTimeout(diag, 300); });
+    setTimeout(diag, 600); window.addEventListener("resize", function () { setTimeout(diag, 400); }); window.addEventListener("orientationchange", function () { setTimeout(diag, 400); });
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       try {
         var hadCtrl = !!navigator.serviceWorker.controller, reloaded = false;
