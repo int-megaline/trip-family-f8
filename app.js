@@ -674,6 +674,21 @@
   /* ---------- PWA ---------- */
   function setupPWA() {
     var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    /* 설치 앱(안드로이드)은 처음 설치 당시 manifest 의 세로 고정을 계속 사용 → 실행 시 회전 잠금 해제 */
+    var freeRotate = function () {
+      try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("any").catch(function () {}); } catch (e) {}
+    };
+    if (standalone) { freeRotate(); document.addEventListener("visibilitychange", function () { if (!document.hidden) freeRotate(); }); }
+    /* 화면 진단 정보 (하단 표시) */
+    var diag = function () {
+      var el = $("#diag"); if (!el) return;
+      var ua = navigator.userAgent || "";
+      var how = /KAKAOTALK/i.test(ua) ? "카카오톡 내부 브라우저" : /NAVER\(inapp/i.test(ua) ? "네이버앱 내부 브라우저" : standalone ? "설치 앱" : "브라우저";
+      var ori = (screen.orientation && screen.orientation.type) || (Math.abs(window.orientation || 0) === 90 ? "landscape" : "portrait");
+      var land = innerWidth > innerHeight;
+      el.textContent = "화면 " + innerWidth + "×" + innerHeight + " · " + (land ? "가로" : "세로") + " (" + ori.replace("-primary", "").replace("-secondary", "") + ") · " + how + " · 가로 레이아웃 " + (document.documentElement.classList.contains("wide") ? "켜짐" : "꺼짐");
+    };
+    diag(); window.addEventListener("resize", function () { setTimeout(diag, 300); }); window.addEventListener("orientationchange", function () { setTimeout(diag, 300); });
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       try {
         var hadCtrl = !!navigator.serviceWorker.controller, reloaded = false;
