@@ -321,7 +321,7 @@
   function renderDay() {
     var day = T.days.filter(function (d) { return d.id === curDay; })[0] || T.days[0];
     $$(".day-tab").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-day") === day.id); });
-    renderGantt(day);
+    renderGantt(day); renderBrief(day);
     $("#timeline").innerHTML = day.items.map(function (it, i) {
       return '<li class="card ev c-' + it.cat + '" id="ev-' + day.id + "-" + i + '" data-s="' + it.s + '" data-e="' + it.e + '">' +
         '<div class="ev-time"><div class="t">' + splitTime(it.t) + '</div><span class="ev-tag">' + esc(it.tag) + '</span><span class="now-badge" hidden>● NOW</span></div>' +
@@ -352,6 +352,51 @@
     }
     return null;
   }
+  /* ---------- 지금 · 다음 일정 ---------- */
+  function allItems() {
+    var out = [];
+    T.days.forEach(function (d) { d.items.forEach(function (it, i) { out.push({ d: d, it: it, i: i }); }); });
+    return out;
+  }
+  function rel(ms) {
+    var m = Math.round(ms / 60000);
+    if (m < 60) return m + "분 후";
+    var h = Math.floor(m / 60), r = m % 60;
+    if (h < 24) return h + "시간" + (r ? " " + r + "분" : "") + " 후";
+    return Math.floor(h / 24) + "일 " + (h % 24) + "시간 후";
+  }
+  function nowNext() {
+    var t = Date.now(), cur = null, nxt = null;
+    allItems().forEach(function (x) {
+      var s = Date.parse(x.it.s), e = Date.parse(x.it.e);
+      if (t >= s && t < e) cur = x;
+      if (s > t && (!nxt || s < Date.parse(nxt.it.s))) nxt = x;
+    });
+    return { cur: cur, nxt: nxt, t: t };
+  }
+  function nnRow(x, label, sub2) {
+    if (!x) return "";
+    return '<button type="button" class="nn-row c-' + x.it.cat + '" data-goev="ev-' + x.d.id + "-" + x.i + '" data-day="' + x.d.id + '">' +
+      '<span class="nn-lb">' + label + '</span><span class="nn-t">' + esc(x.d.label + " · " + x.it.t) + '</span>' +
+      '<b>' + esc(x.it.title) + '</b><span class="nn-pl">' + esc(x.it.place) + (sub2 ? " · " + sub2 : "") + "</span></button>";
+  }
+  function renderNow() {
+    var n = nowNext(), html;
+    if (!n.cur && !n.nxt) html = '<div class="nn-empty">여행 일정 모두 완료 · 수고 많으셨습니다</div>';
+    else html = nnRow(n.cur, "지금", "") + nnRow(n.nxt, n.cur ? "다음" : "다음 일정", n.nxt ? rel(Date.parse(n.nxt.it.s) - n.t) : "");
+    var c = $("#nowCard"); if (c) c.innerHTML = '<div class="nn-hd"><b>지금 · 다음 일정</b><span>' + new Date().toTimeString().slice(0, 5) + " 기준</span></div>" + html +
+      (n.cur && n.cur.it.q ? '<div class="links nn-links"><a class="chip-link" target="_blank" rel="noopener" href="' + naver(n.cur.it.q) + '">' + ICON.ext + '네이버 지도</a><a class="chip-link" target="_blank" rel="noopener" href="' + kakao(n.cur.it.q) + '">' + ICON.ext + "카카오맵</a></div>" : "");
+    var s = $("#sideNow"); if (s) s.innerHTML = '<div class="nn-hd"><b>지금 · 다음</b></div>' + (html);
+  }
+  function renderBrief(day) {
+    var ls = T.legs.filter(function (l) { return l.d === day.id; });
+    var km = ls.reduce(function (s, l) { return s + l.km; }, 0), mn = ls.reduce(function (s, l) { return s + l.min; }, 0);
+    var tours = day.items.filter(function (i) { return i.cat === "tour"; }).length, meals = day.items.filter(function (i) { return i.cat === "meal"; }).length;
+    $("#dayBrief").innerHTML = '<div class="db-hd ' + DAYCLS[day.id] + '"><b>' + day.label + " · " + esc(day.date) + "</b><span>" + esc(day.theme) + "</span></div>" +
+      '<div class="db-kpi"><div><span>주행</span><b>' + km + 'km</b></div><div><span>운전</span><b>' + hm(mn) + '</b></div><div><span>관광 · 식사</span><b>' + tours + " · " + meals + "</b></div></div>" +
+      '<ol class="db-legs">' + ls.map(function (l) { return "<li><span>" + esc(l.from) + " → " + esc(l.to) + "</span><em>" + l.km + "km · " + hm(l.min) + "</em></li>"; }).join("") + "</ol>";
+  }
+
   function goDay(id) { curDay = id; store.set(P + "day", curDay); renderDay(); jump("schedule"); }
 
   /* ---------- Hotel ---------- */
@@ -554,6 +599,7 @@
     if (changed && curPage) pageScroll[curPage] = window.scrollY;
     if (changed) hideGtip();
     curPage = id;
+    document.documentElement.setAttribute("data-page", id);
     $$("main > .page").forEach(function (s) {
       var on = s.getAttribute("data-page") === id;
       s.hidden = !on; s.classList.remove("in-l", "in-r");
@@ -697,7 +743,23 @@
       (mq.addEventListener ? mq.addEventListener.bind(mq, "change") : mq.addListener.bind(mq))(function () { applyTheme(null); });
     }
     if (window.MutationObserver) new MutationObserver(function () { applyTheme(null); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    setInterval(function () { tickHero(); markNow(); }, 30000);
+    renderNow();
+    document.addEventListener("click", function (e) {
+      var r = e.target.closest(".nn-row"); if (!r) return;
+      var d = r.getAttribute("data-day"); if (d !== curDay) { curDay = d; store.set(P + "day", d); renderDay(); }
+      if (curPage !== "schedule") showPage("schedule", 1, true);
+      setTimeout(function () { goEvent(r.getAttribute("data-goev")); }, 60);
+    });
+    /* 가로 화면: 테마 · 앱설치 버튼을 사이드바로 이동 */
+    var wideMQ = matchMedia("(min-width: 1024px) and (orientation: landscape), (min-width: 1280px)");
+    var moveTools = function () {
+      var to = wideMQ.matches ? $("#sideTools") : $(".top-in"), before = wideMQ.matches ? null : $("#menuBtn");
+      ["#installBtn", "#themeBtn"].forEach(function (s) { var el = $(s); if (el) to.insertBefore(el, before); });
+      document.documentElement.classList.toggle("wide", wideMQ.matches);
+    };
+    moveTools();
+    (wideMQ.addEventListener ? wideMQ.addEventListener.bind(wideMQ, "change") : wideMQ.addListener.bind(wideMQ))(moveTools);
+    setInterval(function () { tickHero(); markNow(); renderNow(); }, 30000);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

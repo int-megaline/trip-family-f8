@@ -16,7 +16,7 @@
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css?v=3">
-<link rel="stylesheet" href="family.css?v=8">
+<link rel="stylesheet" href="family.css?v=11">
 </head>
 <body>
 <header class="top">
@@ -50,6 +50,21 @@
   </div>
 </header>
 
+<aside class="side" id="side" aria-label="가로 화면 메뉴">
+  <a class="side-brand" href="#overview" data-jump="overview"><img src="icons/icon.svg" alt="" width="36" height="36"><span><b>아버지 팔순<br>가족여행</b><small>2026.12.04 ~ 12.06</small></span></a>
+  <nav class="side-nav" aria-label="섹션 이동">
+    <a href="#overview" data-jump="overview" data-nav="overview">개요<small>D-Day · 가족 · 3일 요약</small></a>
+    <a href="#route" data-jump="route" data-nav="route">동선<small>지도 · 주행거리</small></a>
+    <a href="#schedule" data-jump="schedule" data-nav="schedule">일정<small>일자별 세부 일정</small></a>
+    <a href="#hotel" data-jump="hotel" data-nav="hotel">숙소<small>블루망고 · 루프탑</small></a>
+    <a href="#food" data-jump="food" data-nav="food">맛집<small>식사 · 입장료</small></a>
+    <a href="#check" data-jump="check" data-nav="check">기타<small>준비 · 메모 · 연락처</small></a>
+  </nav>
+  <div class="side-days"><button type="button" data-goday="d1">Day 1<small>12/04</small></button><button type="button" data-goday="d2">Day 2<small>12/05</small></button><button type="button" data-goday="d3">Day 3<small>12/06</small></button></div>
+  <div class="side-now" id="sideNow"></div>
+  <div class="side-tools" id="sideTools"></div>
+</aside>
+
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" aria-label="전체 메뉴" aria-hidden="true">
   <div class="drawer-hd">
@@ -82,7 +97,7 @@
   <section class="page" data-page="overview" id="overview" aria-label="여행 개요">
     <div class="hero-main">
       <div>
-        <div class="kicker">Family Trip Itinerary · Rev. R09</div>
+        <div class="kicker">Family Trip Itinerary · Rev. R10</div>
         <h1 id="heroTitle"></h1>
         <div class="sub" id="heroSub"></div>
         <div class="route-code" aria-label="원주에서 군산, 여수, 전주를 거쳐 원주">원주<i></i>군산<i></i>여수<i></i>전주<i></i>원주</div>
@@ -123,8 +138,16 @@
   <section class="page" data-page="schedule" id="schedule" aria-labelledby="h-schedule">
     <div class="sec-head"><div><span class="eyebrow">Itinerary</span><h2 id="h-schedule">일자별 세부 일정</h2></div><p>진행 중 일정 자동 강조 · 막대 클릭 시 상세 이동</p></div>
     <div class="day-tabs" id="dayTabs" role="tablist" aria-label="일자 선택"></div>
-    <div class="card gantt" id="gantt"></div>
-    <ol class="timeline" id="timeline" aria-live="polite"></ol>
+    <div class="sch-grid">
+      <aside class="sch-side">
+        <div class="card now-card" id="nowCard"></div>
+        <div class="card day-brief" id="dayBrief"></div>
+      </aside>
+      <div class="sch-main">
+        <div class="card gantt" id="gantt"></div>
+        <ol class="timeline" id="timeline" aria-live="polite"></ol>
+      </div>
+    </div>
     <p class="tz-note">※ 이동 시간은 내비게이션 실측이 아닌 추정치임. 출발 전 네이버 지도 · 카카오맵으로 당일 교통 상황 재확인 필요.</p>
   </section>
 
@@ -171,7 +194,7 @@
 </main>
 <script src="korea-geo.js?v=3"></script>
 <script src="sync-config.js?v=9"></script>
-<script src="data.js?v=11"></script>
-<script src="app.js?v=10"></script>
+<script src="data.js?v=12"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
