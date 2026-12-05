@@ -117,11 +117,11 @@
     var by = {}; T.places.forEach(function (p) { by[p.k] = p; });
     /* 패널별 범위 · 라벨 위치(dx,dy: 라벨 오프셋, a: 정렬) */
     var PANELS = [
-      { el: "#routeMap", lat: [34.3, 37.6], lon: [126.0, 128.7], ar: 1.05, skip: { drama: 1, bay: 1, nagan: 1, yeosu: 1 },
-        lab: { wonju: [-10, 4, "end"], gunsan: [-10, 4, "end"], jeonju: [10, 4, "start"], hwaeom: [10, 4, "start"], resort: [10, 4, "start"] },
-        box: [34.82, 35.3, 127.28, 127.82] },
-      { el: "#routeZoom", lat: [34.64, 35.33], lon: [127.24, 127.86], ar: 0.95, skip: { wonju: 1, gunsan: 1, jeonju: 1 },
-        lab: { hwaeom: [10, 4, "start"], nagan: [-10, 4, "end"], drama: [10, -6, "start"], bay: [-10, 14, "end"], yeosu: [-10, -4, "end"], resort: [10, 14, "start"] } }
+      { el: "#routeMap", lat: [34.3, 37.6], lon: [126.0, 128.7], ar: 1.05, skip: { drama: 1, bay: 1, nagan: 1, yeosu: 1, mega: 1 },
+        lab: { wonju: [-10, 4, "end"], gunsan: [-10, 4, "end"], jeonju: [10, 4, "start"], resort: [10, 4, "start"] },
+        box: [34.66, 35.0, 127.28, 127.82] },
+      { el: "#routeZoom", lat: [34.64, 35.0], lon: [127.24, 127.86], ar: 0.7, skip: { wonju: 1, gunsan: 1, jeonju: 1 },
+        lab: { mega: [10, -8, "start"], nagan: [-10, 4, "end"], drama: [10, -6, "start"], bay: [-10, 14, "end"], yeosu: [-10, -4, "end"], resort: [10, 14, "start"] } }
     ];
     var draws = PANELS.map(function (P0) {
       var box = $(P0.el);
@@ -233,7 +233,7 @@
     $("#driveNotes").innerHTML = [
       "2시간 이상 구간(Day 1 2구간 · Day 3 2구간)은 휴게소에서 운전자 휴식 필수 — 운전 담당 1인(나) 기준",
       "최장 연속 이동: 원주 → 군산 / 군산 → 여수 / 전주 → 원주 각 약 2시간 50분 → 부모님 휴식 겸 휴게소 1회 필수",
-      "Day 2는 숙소 기준 최대 약 1시간 15분(구례 화엄사) 이내로 구성 — 요청 조건(2시간 이내) 충족",
+      "Day 2는 숙소 기준 최대 약 1시간 5분(돌산 → 낙안읍성) 이내로 구성 — 요청 조건(2시간 이내) 충족",
       "Day 3 일요일 상행 정체 시 원주 도착 14:30 전후 가능 → 14:00 엄수 필요 시 경기전 생략 후 비빔밥 점심만(Plan B)",
       "거리 · 시간은 Rome2Rio 구간값 기반 합산 추정치 — 당일 내비게이션 기준으로 재확인"
     ].map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("");
@@ -244,7 +244,7 @@
   var curDay = store.get(P + "day") || "d1";
   function placeLinks(it) {
     if (!it.q) return "";
-    return '<div class="links"><a class="chip-link" target="_blank" rel="noopener" href="' + naver(it.q) + '">' + ICON.ext + "네이버 지도</a>" +
+    return '<div class="links"><a class="chip-link" target="_blank" rel="noopener" href="' + esc(it.url || naver(it.q)) + '">' + ICON.ext + "네이버 지도</a>" +
       '<a class="chip-link" target="_blank" rel="noopener" href="' + kakao(it.q) + '">' + ICON.ext + "카카오맵</a></div>";
   }
   function renderDayTabs() {
@@ -420,7 +420,7 @@
         "<h4>" + esc(f.name) + fn(f.fn) + "<small>" + esc(f.area) + "</small></h4>" +
         '<dl class="kv"><div><dt>메뉴</dt><dd>' + esc(f.menu) + "</dd></div><div><dt>영업</dt><dd>" + esc(f.hours) + "</dd></div><div><dt>메모</dt><dd>" + esc(f.note) + "</dd></div>" +
         (f.tel ? '<div><dt>전화</dt><dd class="mono">' + esc(f.tel) + "</dd></div>" : "") + "</dl>" +
-        '<div class="links"><a class="chip-link" target="_blank" rel="noopener" href="' + naver(f.q) + '">' + ICON.ext + "네이버 지도</a>" +
+        '<div class="links"><a class="chip-link" target="_blank" rel="noopener" href="' + esc(f.url || naver(f.q)) + '">' + ICON.ext + "네이버 지도</a>" +
         '<a class="chip-link" target="_blank" rel="noopener" href="' + kakao(f.q) + '">' + ICON.ext + "카카오맵</a></div></article>";
     }).join("");
     var paid = 3, sum = 0;
